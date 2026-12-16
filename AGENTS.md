@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## NovaSkill architecture
+
+- `PROJECT_KNOWLEDGE.md` is the product source of truth; `src/lib/novaskill-data.ts` is its single typed source of business values so display components never duplicate metrics.
+- All derived NovaSkill values belong in pure functions in `src/lib/novaskill-calculations.ts`, with rule tests beside the existing Vitest suite, because displayed recommendations must remain reproducible.
+- Keep the one-page report in `src/routes/index.tsx` and its seven sections in `src/components/novaskill/`; do not add backend, database, auth, or decorative controls.
