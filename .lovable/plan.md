@@ -136,11 +136,11 @@ Onest с кириллицей, tabular figures для чисел. Сетка max
 
 ## 9. TECHNICAL CONSTRAINTS
 
-Стек проекта: TanStack Start, React 19, TypeScript, Tailwind CSS 4, Recharts, Radix Slider/Toggle Group. Один публичный маршрут `/`, русский интерфейс, доступ без регистрации.
+Стек: TanStack Start, React 19, TypeScript, Tailwind CSS 4, Recharts, Radix Slider/Toggle Group. Один публичный маршрут `/`, русский UI, доступ без регистрации.
 
-Backend, база данных, авторизация, Cloud и реальные интеграции не нужны. Данные локальны; серверные вычисления не требуются. Структура: `index.tsx` — композиция/URL/meta; `novaskill-data.ts` — единственный источник; `novaskill-calculations.ts` — чистые функции; `src/components/novaskill/` — секции; Vitest — расчёты; браузер — сценарии и адаптив.
+Backend, DB, auth, Cloud и интеграции не нужны. Локальный `novaskill-data.ts` — единственный источник; `novaskill-calculations.ts` — чистые функции; `index.tsx` — композиция/URL/meta; секции — в `src/components/novaskill/`. Vitest проверяет расчёты, браузер — сценарии.
 
-Страница должна работать на десктопе и около 360 px. Округление не должно создавать противоречия. Если за 60 минут реализовано не всё, сдаётся работающая версия с перечнем следующих шагов.
+Обязательны десктоп и около 360 px, непротиворечивое округление. Если за 60 минут реализовано не всё, сдаётся работающая версия со следующими шагами.
 
 ## 10. ACCEPTANCE CRITERIA
 
