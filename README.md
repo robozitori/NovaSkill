@@ -1,24 +1,24 @@
-# Screenshot To Interface
+# NovaSkill
 
-Implement exactly the screenshot and nothing else
+Interactive analytical report for evaluating an in-house sales department using June–August 2026 data.
 
-This project was built with [Lovable](https://lovable.dev).
+## Requirements
 
-## Build with Lovable
-
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/2df62435-52b3-4d14-94e1-02c676a56748).
-
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
+- Node.js 20.19+ or 22.12+
+- npm
 
 ## Development
 
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
-
 ```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
+npm ci
 npm run dev
 ```
+
+## Production
+
+```sh
+npm run build
+npm run preview
+```
+
+The app uses TanStack Start with Nitro and can be deployed to Vercel. No environment variables are required.
