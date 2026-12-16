@@ -51,6 +51,12 @@ export const novaskillData = {
     departmentDaysPerWeek: 7,
     shiftsPerWeekSixOne: 6,
     shiftsPerWeekFiveTwo: 5,
+    managerSelection: {
+      min: 1,
+      max: 15,
+      initial: 7,
+      scenarios: [6, 7, 8, 9],
+    },
   },
 } as const;
 

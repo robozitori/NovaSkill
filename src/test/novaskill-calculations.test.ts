@@ -6,6 +6,7 @@ import {
   getFunnelSteps,
   calculateHeadcount,
   calculateRequiredManagersPerShift,
+  calculateStaffingScenario,
   getWarmGrowthAugustToJune,
 } from "@/lib/novaskill-calculations";
 import { novaskillData } from "@/lib/novaskill-data";
@@ -21,6 +22,39 @@ describe("NovaSkill staffing model", () => {
 
   it("requires 10 employees on a 5/2 schedule", () => {
     expect(calculateHeadcount(7, novaskillData.staffing.shiftsPerWeekFiveTwo)).toBe(10);
+  });
+
+  it("calculates the 6-manager deficit scenario", () => {
+    const scenario = calculateStaffingScenario(6);
+
+    expect(scenario.hoursPerManager).toBe(8);
+    expect(scenario.shiftCapacityHours).toBe(42);
+    expect(scenario.balanceHoursPerDay).toBe(-6);
+    expect(scenario.headcountFiveTwo).toBe(9);
+    expect(scenario.headcountSixOne).toBe(7);
+    expect(scenario.status).toBe("deficit");
+  });
+
+  it("calculates the 7-manager minimum-balance scenario", () => {
+    const scenario = calculateStaffingScenario(7);
+
+    expect(scenario.hoursPerManager).toBeCloseTo(6.857142857, 6);
+    expect(scenario.shiftCapacityHours).toBe(49);
+    expect(scenario.balanceHoursPerDay).toBe(1);
+    expect(scenario.headcountFiveTwo).toBe(10);
+    expect(scenario.headcountSixOne).toBe(9);
+    expect(scenario.status).toBe("minimum");
+  });
+
+  it("calculates the 8-manager productivity-reserve scenario", () => {
+    const scenario = calculateStaffingScenario(8);
+
+    expect(scenario.hoursPerManager).toBe(6);
+    expect(scenario.shiftCapacityHours).toBe(56);
+    expect(scenario.balanceHoursPerDay).toBe(8);
+    expect(scenario.headcountFiveTwo).toBe(12);
+    expect(scenario.headcountSixOne).toBe(10);
+    expect(scenario.status).toBe("reserve");
   });
 });
 

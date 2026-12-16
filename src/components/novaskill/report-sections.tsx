@@ -10,6 +10,7 @@ import { DataNote, ReportSection } from "./report-section";
 
 import { DemandAnalysis } from "./demand-analysis";
 import { FunnelAnalysis } from "./funnel-analysis";
+import { StaffingCalculator } from "./staffing-calculator";
 
 function SourceTag({ children }: { children: React.ReactNode }) {
   return (
@@ -166,8 +167,6 @@ export function FunnelSection() {
 }
 
 export function StaffingSection() {
-  const managers = calculateRequiredManagersPerShift();
-  const headcount = calculateHeadcount(managers, novaskillData.staffing.shiftsPerWeekFiveTwo);
   const staffing = novaskillData.staffing;
 
   return (
@@ -178,25 +177,14 @@ export function StaffingSection() {
       title="Калькулятор штата"
       description="Расчёт отделяет минимальное покрытие от резерва. Норматив отпусков, болезней и пиков в исходных данных отсутствует."
     >
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div className="rounded-lg bg-primary p-6 text-primary-foreground">
-          <span className="text-xs text-primary-foreground/70">Минимум в смене</span>
-          <strong className="mt-4 block text-5xl font-semibold tabular-nums">{managers}</strong>
-          <p className="mt-3 text-xs leading-5 text-primary-foreground/70">менеджеров по текущей полезной нагрузке</p>
-        </div>
-        <div className="rounded-lg border border-success/30 bg-success-soft p-6 text-success-foreground">
-          <span className="text-xs opacity-75">Базовый штат 5/2</span>
-          <strong className="mt-4 block text-5xl font-semibold tabular-nums">{headcount}</strong>
-          <p className="mt-3 text-xs leading-5 opacity-75">сотрудников без автоматического резерва</p>
-        </div>
-      </div>
-      <div className="mt-4 flex flex-wrap gap-2">
+      <div className="mb-4 flex flex-wrap gap-2">
         <SourceTag>{staffing.usefulHoursPerDay} полезных ч/день</SourceTag>
         <SourceTag>{staffing.usefulHoursPerShift} ч/смену</SourceTag>
-        <SourceTag>{staffing.departmentDaysPerWeek} дней/неделю</SourceTag>
-        <SourceTag>{staffing.shiftsPerWeekSixOne} смен/неделю у сотрудника</SourceTag>
+        <SourceTag>Отдел: {staffing.departmentDaysPerWeek} дней/неделю</SourceTag>
+        <SourceTag>5/2: {staffing.shiftsPerWeekFiveTwo} смен/неделю</SourceTag>
+        <SourceTag>6/1: {staffing.shiftsPerWeekSixOne} смен/неделю</SourceTag>
       </div>
-
+      <StaffingCalculator />
     </ReportSection>
   );
 }

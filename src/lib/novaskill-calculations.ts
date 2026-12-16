@@ -70,6 +70,36 @@ export function calculateHeadcount(managersPerShift: number, shiftsPerEmployeeWe
   );
 }
 
+export function calculateStaffingScenario(managersPerShift: number) {
+  if (!Number.isInteger(managersPerShift) || managersPerShift <= 0) {
+    throw new Error("Managers per shift must be a positive integer");
+  }
+
+  const {
+    usefulHoursPerDay,
+    usefulHoursPerShift,
+    shiftsPerWeekFiveTwo,
+    shiftsPerWeekSixOne,
+  } = novaskillData.staffing;
+  const shiftCapacityHours = usefulHoursPerShift * managersPerShift;
+  const minimumManagers = calculateRequiredManagersPerShift();
+
+  return {
+    managersPerShift,
+    hoursPerManager: usefulHoursPerDay / managersPerShift,
+    shiftCapacityHours,
+    balanceHoursPerDay: shiftCapacityHours - usefulHoursPerDay,
+    headcountFiveTwo: calculateHeadcount(managersPerShift, shiftsPerWeekFiveTwo),
+    headcountSixOne: calculateHeadcount(managersPerShift, shiftsPerWeekSixOne),
+    status:
+      managersPerShift < minimumManagers
+        ? ("deficit" as const)
+        : managersPerShift === minimumManagers
+          ? ("minimum" as const)
+          : ("reserve" as const),
+  };
+}
+
 export function getWarmGrowthAugustToJune() {
   const june = getPeriod("june");
   const august = getPeriod("august");
@@ -81,6 +111,12 @@ export function formatPercent(value: number, fractionDigits = 1) {
     maximumFractionDigits: fractionDigits,
     minimumFractionDigits: fractionDigits,
   }).format(value);
+}
+
+export function formatHours(hours: number) {
+  return new Intl.NumberFormat("ru-RU", {
+    maximumFractionDigits: 2,
+  }).format(hours);
 }
 
 export function formatMinutes(minutes: number) {
