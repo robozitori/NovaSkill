@@ -4,9 +4,9 @@ export const novaskillData = {
   observationPeriod: "июнь–август 2026 года",
   sources: ["Условные CRM", "Телефония", "Платформа курса"],
   periods: [
-    { id: "june", label: "Июнь", warmPerDay: 92, hotPerDay: 9 },
-    { id: "july", label: "Июль", warmPerDay: 127, hotPerDay: 14 },
-    { id: "august", label: "Август", warmPerDay: 176, hotPerDay: 18 },
+    { id: "june", label: "Июнь", comparisonLabel: "июню", warmPerDay: 92, hotPerDay: 9 },
+    { id: "july", label: "Июль", comparisonLabel: "июлю", warmPerDay: 127, hotPerDay: 14 },
+    { id: "august", label: "Август", comparisonLabel: "августу", warmPerDay: 176, hotPerDay: 18 },
   ],
   peaks: {
     launchAverageWarmPerDay: 420,
@@ -36,9 +36,10 @@ export const novaskillData = {
     automationFirstPercent: 65,
   },
   funnel: {
+    baseSize: 100,
     stages: [
       "Начали диалог",
-      "Оформили заказ или внесли деньги",
+      "Оформили заказ или внесли депозит",
       "Полностью оплатили за 14 дней",
     ],
     warm: [64, 18, 7],

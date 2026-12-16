@@ -6,7 +6,10 @@ import {
   calculateRequiredManagersPerShift,
   formatMinutes,
 } from "@/lib/novaskill-calculations";
-import { DataNote, PlaceholderPanel, ReportSection } from "./report-section";
+import { DataNote, ReportSection } from "./report-section";
+
+import { DemandAnalysis } from "./demand-analysis";
+import { FunnelAnalysis } from "./funnel-analysis";
 
 function SourceTag({ children }: { children: React.ReactNode }) {
   return (
@@ -23,34 +26,9 @@ export function DemandSection() {
       number="02"
       eyebrow="Динамика"
       title="Рост обращений"
-      description="Поток увеличивается и в обычные дни, и в горячем сегменте. Здесь появится исследование по месяцам."
+      description="Поток увеличивается и в обычные дни, и в горячем сегменте. Динамика за июнь, июль и август."
     >
-      <div className="grid gap-4 sm:grid-cols-3">
-        {novaskillData.periods.map((period) => (
-          <div key={period.id} className="rounded-lg border border-border bg-card p-5">
-            <div className="flex items-center justify-between gap-3">
-              <h3 className="text-sm font-semibold">{period.label}</h3>
-              <SourceTag>в день</SourceTag>
-            </div>
-            <dl className="mt-6 space-y-3">
-              <div className="flex items-baseline justify-between gap-3">
-                <dt className="text-xs text-muted-foreground">Тёплые</dt>
-                <dd className="text-2xl font-semibold tabular-nums">{period.warmPerDay}</dd>
-              </div>
-              <div className="flex items-baseline justify-between gap-3 border-t border-border pt-3">
-                <dt className="text-xs text-muted-foreground">Горячие</dt>
-                <dd className="text-lg font-semibold tabular-nums">{period.hotPerDay}</dd>
-              </div>
-            </dl>
-          </div>
-        ))}
-      </div>
-      <div className="mt-4">
-        <PlaceholderPanel
-          title="Динамика по выбранному периоду"
-          description="Два графика с независимыми шкалами, KPI и переключатель июня, июля и августа."
-        />
-      </div>
+      <DemandAnalysis />
     </ReportSection>
   );
 }
@@ -128,7 +106,31 @@ export function OperationsSection() {
       title="Текущий процесс обработки"
       description="Скорость требует управления, но сама по себе не доказывает нехватку людей у подрядчика."
     >
-      <dl className="grid overflow-hidden rounded-lg border border-border bg-card sm:grid-cols-2">
+      <div className="mb-4 overflow-hidden rounded-lg border border-border bg-card">
+        <table className="w-full text-left text-sm">
+          <caption className="border-b border-border px-5 py-4 text-left font-semibold">Аутсорсинговая команда</caption>
+          <tbody>
+            {[
+              ["Менеджеров у подрядчика", novaskillData.outsourcing.contractorHeadcount],
+              ["В среднем менеджеров в смене", novaskillData.outsourcing.averageManagersPerShift.toLocaleString("ru-RU")],
+              ["Попыток звонка на менеджера в день", novaskillData.outsourcing.callAttemptsPerManagerDay],
+              ["Сообщений на менеджера в день", novaskillData.outsourcing.messagesPerManagerDay],
+              ["Телефонное время, включая дозвон, на менеджера в день", `${novaskillData.outsourcing.phoneMinutesPerManagerDay} мин`],
+              ["Зафиксированная активность на менеджера в день", `${novaskillData.outsourcing.recordedActivityHoursPerManagerDay.toLocaleString("ru-RU")} ч`],
+            ].map(([label, value]) => (
+              <tr key={label} className="border-t border-border first:border-t-0">
+                <th scope="row" className="px-5 py-4 font-normal text-muted-foreground">{label}</th>
+                <td className="px-5 py-4 text-right font-semibold whitespace-nowrap tabular-nums">{value}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <div className="mb-4 border-l-2 border-warning px-4 py-2">
+        <h3 className="text-sm font-semibold text-warning-foreground">Скорость обработки требует внимания</h3>
+        <p className="mt-1 text-xs leading-5 text-muted-foreground">Медиана первого касания и доля быстрых ответов указывают на необходимость улучшить процесс, но не доказывают нехватку людей.</p>
+      </div>
+      <dl className="grid overflow-hidden rounded-lg border border-warning/50 bg-card sm:grid-cols-2">
         {[
           [formatMinutes(speed.medianFirstTouchMinutes), "медиана первого касания"],
           [`${speed.responseWithin15MinutesPercent}%`, "получают ответ за 15 минут"],
@@ -141,11 +143,9 @@ export function OperationsSection() {
           </div>
         ))}
       </dl>
-      <div className="mt-4">
-        <PlaceholderPanel
-          title="Профиль аутсорсинговой команды"
-          description="Таблица загрузки, звонков, сообщений и зафиксированной активности без смешения разных метрик."
-        />
+      <div className="mt-4 space-y-2">
+        <DataNote>Показатели ответа за 15 минут и за 3 рабочих часа не суммируются: их пересечение не уточнено.</DataNote>
+        <DataNote>Зафиксированная активность не равнозначна полезным часам смены. Автоматический ответ не означает касание менеджера.</DataNote>
       </div>
     </ReportSection>
   );
@@ -160,20 +160,7 @@ export function FunnelSection() {
       title="Воронка продаж"
       description="Тёплые контакты и горячие заявки — разные базы. Их конверсии можно сравнивать, а объёмы — нельзя смешивать."
     >
-      <div className="mb-4 grid gap-3 sm:grid-cols-2">
-        <div className="rounded-md border border-border bg-card p-4">
-          <span className="text-xs text-muted-foreground">База 01</span>
-          <p className="mt-1 text-sm font-semibold">100 тёплых контактов</p>
-        </div>
-        <div className="rounded-md border border-border bg-card p-4">
-          <span className="text-xs text-muted-foreground">База 02</span>
-          <p className="mt-1 text-sm font-semibold">100 горячих заявок</p>
-        </div>
-      </div>
-      <PlaceholderPanel
-        title="Два состояния одной воронки"
-        description="Переключатель базы изменит диалог, заказ или внесение денег и полную оплату за 14 дней."
-      />
+      <FunnelAnalysis />
     </ReportSection>
   );
 }
@@ -209,12 +196,7 @@ export function StaffingSection() {
         <SourceTag>{staffing.departmentDaysPerWeek} дней/неделю</SourceTag>
         <SourceTag>{staffing.shiftsPerWeekSixOne} смен/неделю у сотрудника</SourceTag>
       </div>
-      <div className="mt-4">
-        <PlaceholderPanel
-          title="Сценарий менеджеров в смене"
-          description="Слайдер пересчитает нагрузку, мощность, разницу в часах, статус и штат выбранного сценария."
-        />
-      </div>
+
     </ReportSection>
   );
 }

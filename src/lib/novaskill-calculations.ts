@@ -1,4 +1,51 @@
-import { getPeriod, novaskillData } from "./novaskill-data";
+import { getPeriod, novaskillData, type PeriodId } from "./novaskill-data";
+
+export function getDemandMetrics(id: PeriodId) {
+  const period = getPeriod(id);
+  const index = novaskillData.periods.findIndex((item) => item.id === id);
+  const previous = novaskillData.periods[index - 1];
+  return {
+    ...period,
+    warmGrowth: previous ? calculateGrowthPercent(period.warmPerDay, previous.warmPerDay) : null,
+    hotGrowth: previous ? calculateGrowthPercent(period.hotPerDay, previous.hotPerDay) : null,
+    previousLabel: previous?.comparisonLabel ?? null,
+  };
+}
+
+export function getDemandGrowthComparisons() {
+  return ([
+    ["july", "june"],
+    ["august", "july"],
+    ["august", "june"],
+  ] as const).map(([currentId, previousId]) => {
+    const current = getPeriod(currentId);
+    const previous = getPeriod(previousId);
+    return {
+      label: `${current.label} к ${previous.comparisonLabel}`,
+      warm: calculateGrowthPercent(current.warmPerDay, previous.warmPerDay),
+      hot: calculateGrowthPercent(current.hotPerDay, previous.hotPerDay),
+    };
+  });
+}
+
+export type FunnelBase = "warm" | "hot";
+
+export function getFunnelSteps(base: FunnelBase) {
+  const values = novaskillData.funnel[base];
+  return novaskillData.funnel.stages.map((label, index) => {
+    const value = values[index];
+    const previous = index === 0 ? novaskillData.funnel.baseSize : values[index - 1];
+    if (value === undefined || previous === undefined || previous <= 0) {
+      throw new Error("Invalid funnel stage");
+    }
+    return {
+      label,
+      value,
+      basePercent: value / novaskillData.funnel.baseSize * 100,
+      transitionPercent: value / previous * 100,
+    };
+  });
+}
 
 export function calculateGrowthPercent(current: number, previous: number) {
   if (previous <= 0) {

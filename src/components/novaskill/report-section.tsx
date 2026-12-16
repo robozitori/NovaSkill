@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import { BarChart3 } from "lucide-react";
 
 type ReportSectionProps = {
   id: string;
@@ -44,27 +43,6 @@ export function ReportSection({
         <div className="min-w-0 lg:col-span-8">{children}</div>
       </div>
     </section>
-  );
-}
-
-export function PlaceholderPanel({
-  title,
-  description,
-}: {
-  title: string;
-  description: string;
-}) {
-  return (
-    <div className="flex min-h-56 flex-col items-center justify-center rounded-lg border border-dashed border-border-strong bg-surface-subtle px-6 py-10 text-center">
-      <span className="mb-4 flex size-10 items-center justify-center rounded-md border border-border bg-card text-muted-foreground">
-        <BarChart3 className="size-5" aria-hidden="true" />
-      </span>
-      <h3 className="text-base font-semibold">{title}</h3>
-      <p className="mt-2 max-w-sm text-sm leading-6 text-muted-foreground">{description}</p>
-      <span className="mt-5 text-xs font-semibold tracking-[0.12em] text-muted-foreground uppercase">
-        Следующий этап
-      </span>
-    </div>
   );
 }
 

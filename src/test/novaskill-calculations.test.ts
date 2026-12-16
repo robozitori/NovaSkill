@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  getDemandMetrics,
+  getDemandGrowthComparisons,
+  getFunnelSteps,
   calculateHeadcount,
   calculateRequiredManagersPerShift,
   getWarmGrowthAugustToJune,
@@ -24,5 +27,73 @@ describe("NovaSkill staffing model", () => {
 describe("NovaSkill demand calculations", () => {
   it("calculates 91.3% warm-contact growth from June to August before display rounding", () => {
     expect(getWarmGrowthAugustToJune()).toBeCloseTo(91.304347826, 6);
+  });
+});
+
+describe("NovaSkill monthly metrics", () => {
+  it.each([
+    ["june", 92, 9], ["july", 127, 14], ["august", 176, 18],
+  ] as const)("keeps %s categories separate", (id, warm, hot) => {
+    const metrics = getDemandMetrics(id);
+    expect(metrics.warmPerDay).toBe(warm);
+    expect(metrics.hotPerDay).toBe(hot);
+  });
+
+  it("does not invent June growth without May data", () => {
+    expect(getDemandMetrics("june").warmGrowth).toBeNull();
+    expect(getDemandMetrics("june").hotGrowth).toBeNull();
+  });
+
+  it.each([
+    [0, 38.0434782609, 55.5555555556],
+    [1, 38.5826771654, 28.5714285714],
+    [2, 91.3043478261, 100],
+  ] as const)("calculates comparison %i independently for each category", (index, warm, hot) => {
+    const comparison = getDemandGrowthComparisons()[index];
+    expect(comparison?.warm).toBeCloseTo(warm, 6);
+    expect(comparison?.hot).toBeCloseTo(hot, 6);
+  });
+});
+
+describe("NovaSkill separate funnel bases", () => {
+  it.each([
+    ["warm", [64, 18, 7], [64, 28.125, 38.8888888889]],
+    ["hot", [82, 61, 43], [82, 74.3902439024, 70.4918032787]],
+  ] as const)("uses a base of 100 and adjacent transitions for %s", (base, values, transitions) => {
+    expect(novaskillData.funnel.baseSize).toBe(100);
+    const steps = getFunnelSteps(base);
+    expect(steps.map((step) => step.value)).toEqual(values);
+    steps.forEach((step, index) => {
+      const expected = transitions[index];
+      if (expected === undefined) throw new Error("Missing expected transition");
+      expect(step.transitionPercent).toBeCloseTo(expected, 6);
+      const expectedValue = values[index];
+      if (expectedValue === undefined) throw new Error("Missing expected value");
+      expect(step.basePercent).toBeCloseTo(expectedValue, 6);
+    });
+  });
+});
+
+describe("NovaSkill processing metrics retain distinct meanings", () => {
+  it.each([
+    ["contractorHeadcount", 12],
+    ["averageManagersPerShift", 9.2],
+    ["callAttemptsPerManagerDay", 96],
+    ["messagesPerManagerDay", 118],
+    ["phoneMinutesPerManagerDay", 128],
+  ] as const)("preserves the source metric %s", (key, value) => {
+    expect(novaskillData.outsourcing[key]).toBe(value);
+  });
+  it("keeps the two response thresholds separate", () => {
+    expect(novaskillData.responseSpeed.responseWithin15MinutesPercent).toBe(6);
+    expect(novaskillData.responseSpeed.responseWithin3WorkingHoursPercent).toBe(34);
+  });
+  it("does not equate recorded activity with useful shift hours", () => {
+    expect(novaskillData.outsourcing.recordedActivityHoursPerManagerDay).toBe(6.2);
+    expect(novaskillData.staffing.usefulHoursPerShift).toBe(7);
+  });
+  it("preserves the median first touch and automation share", () => {
+    expect(novaskillData.responseSpeed.medianFirstTouchMinutes).toBe(520);
+    expect(novaskillData.responseSpeed.automationFirstPercent).toBe(65);
   });
 });
