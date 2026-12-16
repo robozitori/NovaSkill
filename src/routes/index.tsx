@@ -1,5 +1,4 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { z } from "zod";
 
 import { DecisionSummary } from "@/components/novaskill/decision-summary";
 import {
@@ -11,21 +10,14 @@ import {
   TimingSection,
 } from "@/components/novaskill/report-sections";
 import { novaskillData } from "@/lib/novaskill-data";
+import { novaskillSearchSchema } from "@/lib/novaskill-search";
 
 const pageTitle = "NovaSkill — решение о собственном отделе продаж";
 const pageDescription =
   "Интерактивный аналитический отчёт NovaSkill за июнь–август 2026: поток обращений, воронка и расчёт собственного штата.";
 
-const indexSearchSchema = z.object({
-  managers: z
-    .number()
-    .int()
-    .default(novaskillData.staffing.managerSelection.initial)
-    .catch(novaskillData.staffing.managerSelection.initial),
-});
-
 export const Route = createFileRoute("/")({
-  validateSearch: indexSearchSchema,
+  validateSearch: novaskillSearchSchema,
   head: () => ({
     meta: [
       { title: pageTitle },

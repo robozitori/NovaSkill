@@ -8,6 +8,10 @@ import {
   calculateRequiredManagersPerShift,
   calculateStaffingScenario,
   getWarmGrowthAugustToJune,
+  getEveningInterval,
+  formatHours,
+  formatMinutes,
+  formatPercent,
 } from "@/lib/novaskill-calculations";
 import { novaskillData } from "@/lib/novaskill-data";
 
@@ -129,5 +133,39 @@ describe("NovaSkill processing metrics retain distinct meanings", () => {
   it("preserves the median first touch and automation share", () => {
     expect(novaskillData.responseSpeed.medianFirstTouchMinutes).toBe(520);
     expect(novaskillData.responseSpeed.automationFirstPercent).toBe(65);
+  });
+});
+
+describe("NovaSkill final audit rules", () => {
+  it.each([["june", 9.7826086957], ["july", 11.0236220472], ["august", 10.2272727273]] as const)("calculates %s hot-to-warm ratio without summing bases", (id, value) => {
+    expect(getDemandMetrics(id).hotSharePercent).toBeCloseTo(value, 6);
+  });
+  it("places the 18:30–22:30 interval on a 24-hour scale", () => {
+    expect(novaskillData.timing.eveningContactShare).toBe(64);
+    expect(novaskillData.timing.eveningStart).toBe("18:30");
+    expect(novaskillData.timing.eveningEnd).toBe("22:30");
+    expect(getEveningInterval().startPercent).toBeCloseTo(77.0833333333, 6);
+    expect(getEveningInterval().widthPercent).toBeCloseTo(16.6666666667, 6);
+  });
+  it("preserves launch peaks and the seven-day operation", () => {
+    expect(novaskillData.peaks.launchAverageWarmPerDay).toBe(420);
+    expect(novaskillData.peaks.launchMaximumWarmPerDay).toBe(690);
+    expect(novaskillData.peaks.maximumHotPerDay).toBe(86);
+    expect(novaskillData.timing.departmentDaysPerWeek).toBe(7);
+    expect(novaskillData.timing.launchPeakDays).toBe(2);
+  });
+  it("formats source median and calculated values at prescribed precision", () => {
+    expect(formatMinutes(520)).toBe("8 ч 40 мин");
+    expect(formatPercent(getWarmGrowthAugustToJune())).toBe("91,3");
+    expect(formatHours(calculateStaffingScenario(7).hoursPerManager)).toBe("6,86");
+  });
+  it.each(Array.from({ length: 15 }, (_, index) => index + 1))("calculates the entire slider range at %i managers before rounding", (managers) => {
+    const scenario = calculateStaffingScenario(managers);
+    expect(scenario.hoursPerManager).toBe(48 / managers);
+    expect(scenario.shiftCapacityHours).toBe(7 * managers);
+    expect(scenario.balanceHoursPerDay).toBe(7 * managers - 48);
+    expect(scenario.headcountFiveTwo).toBe(Math.ceil(7 * managers / 5));
+    expect(scenario.headcountSixOne).toBe(Math.ceil(7 * managers / 6));
+    expect(scenario.status).toBe(managers < 7 ? "deficit" : managers === 7 ? "minimum" : "reserve");
   });
 });

@@ -5,6 +5,10 @@ import {
   calculateHeadcount,
   calculateRequiredManagersPerShift,
   formatMinutes,
+  formatPercent,
+  getDemandGrowthComparisons,
+  getEveningInterval,
+  getWarmGrowthAugustToJune,
 } from "@/lib/novaskill-calculations";
 import { DataNote, ReportSection } from "./report-section";
 
@@ -36,6 +40,7 @@ export function DemandSection() {
 
 export function TimingSection() {
   const { timing, peaks } = novaskillData;
+  const interval = getEveningInterval();
 
   return (
     <ReportSection
@@ -71,7 +76,7 @@ export function TimingSection() {
             </span>
           </div>
           <div className="relative mt-4 h-3 rounded-sm bg-secondary" aria-label={`${timing.eveningContactShare}% контактов приходят с ${timing.eveningStart} до ${timing.eveningEnd}`}>
-            <span className="absolute top-0 right-[8%] h-3 w-[27%] rounded-sm bg-primary" aria-hidden="true" />
+            <span className="absolute top-0 h-3 rounded-sm bg-primary" style={{ left: `${interval.startPercent}%`, width: `${interval.widthPercent}%` }} aria-hidden="true" />
           </div>
           <div className="mt-2 flex justify-between text-[0.68rem] text-muted-foreground tabular-nums">
             <span>00:00</span>
@@ -193,6 +198,7 @@ export function RecommendationSection() {
   const managers = calculateRequiredManagersPerShift();
   const headcount = calculateHeadcount(managers, novaskillData.staffing.shiftsPerWeekFiveTwo);
   const august = getPeriod("august");
+  const hotGrowthSinceJune = getDemandGrowthComparisons()[2]?.hot ?? 0;
 
   return (
     <section
@@ -205,12 +211,17 @@ export function RecommendationSection() {
         <div className="grid gap-10 lg:grid-cols-12">
           <div className="lg:col-span-7">
             <span className="text-xs font-semibold tracking-[0.14em] text-primary-foreground/60 uppercase">07 / 07 · Итог</span>
-            <h2 id="recommendation-title" className="mt-5 text-3xl leading-[1.08] font-semibold tracking-[-0.04em] text-balance sm:text-5xl">
+            <h2 id="recommendation-title" tabIndex={-1} className="mt-5 text-3xl leading-[1.08] font-semibold tracking-[-0.04em] text-balance focus:outline-none sm:text-5xl">
               Переходить поэтапно, сохраняя гибкость на запусках
             </h2>
             <p className="mt-6 max-w-2xl text-sm leading-7 text-primary-foreground/75 sm:text-base">
-              Рекомендуется создать собственное ядро для вечерней обработки: расчётный минимум — {managers} менеджеров в смене и {headcount} сотрудников при графике 5/2. В августе поток составил {august.warmPerDay} тёплых контактов и {august.hotPerDay} горячих заявок в день, а скорость текущего первого касания требует улучшения. Размер резерва нужно определить после появления норм отсутствий и пиковой трудоёмкости; финансовый эффект по исходным данным не оценивается.
+              Рекомендуется создать собственное ядро для вечерней обработки и сохранить гибкий резерв на запуски. Расчётный минимум — {managers} менеджеров в смене и {headcount} базовых сотрудников при графике 5/2, без резерва на отпуска, больничные и пики. Размер резерва нужно определить после появления норм отсутствий и пиковой трудоёмкости; финансовый эффект по исходным данным не оценивается.
             </p>
+            <div className="mt-6 space-y-3 border-t border-primary-foreground/15 pt-5 text-xs leading-6 text-primary-foreground/75">
+              <p><strong className="text-primary-foreground">Факты.</strong> В августе — {august.warmPerDay} тёплых контактов и {august.hotPerDay} горячих заявок в день. {novaskillData.timing.eveningContactShare}% контактов приходят с {novaskillData.timing.eveningStart} до {novaskillData.timing.eveningEnd}; медиана первого касания — {formatMinutes(novaskillData.responseSpeed.medianFirstTouchMinutes)}. На {novaskillData.responseSpeed.automationFirstPercent}% входящих сообщений сначала отвечает только автоматика.</p>
+              <p><strong className="text-primary-foreground">Расчёт.</strong> Август к июню: тёплые контакты +{formatPercent(getWarmGrowthAugustToJune())}%, горячие заявки +{formatPercent(hotGrowthSinceJune)}%. Минимальное покрытие — {managers} менеджеров в смене; базовая потребность при 5/2 — {headcount} сотрудников.</p>
+              <p><strong className="text-primary-foreground">Рекомендация.</strong> Проверять скорость первого касания, подключение человека после автоматики и фактическую нагрузку перед расширением собственного отдела.</p>
+            </div>
           </div>
           <ol className="space-y-5 lg:col-span-5">
             {[

@@ -6,6 +6,7 @@ export function getDemandMetrics(id: PeriodId) {
   const previous = novaskillData.periods[index - 1];
   return {
     ...period,
+    hotSharePercent: period.hotPerDay / period.warmPerDay * 100,
     warmGrowth: previous ? calculateGrowthPercent(period.warmPerDay, previous.warmPerDay) : null,
     hotGrowth: previous ? calculateGrowthPercent(period.hotPerDay, previous.hotPerDay) : null,
     previousLabel: previous?.comparisonLabel ?? null,
@@ -123,4 +124,15 @@ export function formatMinutes(minutes: number) {
   const hours = Math.floor(minutes / 60);
   const remainder = minutes % 60;
   return `${hours} ч ${remainder} мин`;
+}
+
+export function getEveningInterval() {
+  const toMinutes = (time: string) => {
+    const [hours, minutes] = time.split(":").map(Number);
+    if (hours === undefined || minutes === undefined) throw new Error("Invalid time");
+    return hours * 60 + minutes;
+  };
+  const start = toMinutes(novaskillData.timing.eveningStart);
+  const end = toMinutes(novaskillData.timing.eveningEnd);
+  return { startPercent: start / 1440 * 100, widthPercent: (end - start) / 1440 * 100 };
 }

@@ -1,10 +1,10 @@
-import { useState } from "react";
+import { useNavigate, useSearch } from "@tanstack/react-router";
 import { CartesianGrid, LabelList, Line, LineChart, ReferenceLine, XAxis, YAxis } from "recharts";
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
 import { formatPercent, getDemandGrowthComparisons, getDemandMetrics } from "@/lib/novaskill-calculations";
-import { novaskillData, type PeriodId } from "@/lib/novaskill-data";
+import { novaskillData } from "@/lib/novaskill-data";
 import { DataNote } from "./report-section";
 
 const chartConfig = {
@@ -13,12 +13,15 @@ const chartConfig = {
 };
 
 export function DemandAnalysis() {
-  const [periodId, setPeriodId] = useState<PeriodId>("august");
+  const { period: periodId } = useSearch({ from: "/" });
+  const navigate = useNavigate({ from: "/" });
   const period = getDemandMetrics(periodId);
 
   return (
     <Tabs value={periodId} onValueChange={(value) => {
-      if (value === "june" || value === "july" || value === "august") setPeriodId(value);
+      if (value === "june" || value === "july" || value === "august") {
+        void navigate({ to: ".", search: (previous) => ({ ...previous, period: value }), replace: true, resetScroll: false });
+      }
     }}>
       <TabsList aria-label="Месяц обращений" className="h-11 w-full sm:w-auto">
         {novaskillData.periods.map((item) => (
@@ -38,28 +41,27 @@ export function DemandAnalysis() {
             </div>
           ))}
         </div>
-        <div className="rounded-lg border border-border bg-card p-4 sm:p-5">
+        <p className="text-xs leading-5 text-muted-foreground" aria-live="polite">Расчёт: горячих заявок к тёплым контактам — {formatPercent(period.hotSharePercent)}% · {period.label}. Это соотношение категорий, не доля в суммарном потоке.</p>
+        {([{ key: "warmPerDay", label: "Тёплые контакты", color: "bg-chart-1", fill: "fill-chart-1", maximum: 200 }, { key: "hotPerDay", label: "Горячие заявки", color: "bg-chart-2", fill: "fill-chart-2", maximum: 20 }] as const).map((series) => (
+        <div key={series.key} className="rounded-lg border border-border bg-card p-4 sm:p-5">
           <div className="mb-4 flex flex-wrap gap-x-5 gap-y-2 text-xs">
-            <span className="flex items-center gap-2"><span className="h-0.5 w-5 bg-chart-1" aria-hidden="true" />Тёплые контакты</span>
-            <span className="flex items-center gap-2"><span className="h-0.5 w-5 bg-chart-2" aria-hidden="true" />Горячие заявки</span>
+            <span className="flex items-center gap-2"><span className={`h-0.5 w-5 ${series.color}`} aria-hidden="true" />{series.label}</span>
             <span className="text-muted-foreground">в день</span>
           </div>
-          <ChartContainer config={chartConfig} className="h-64 w-full aspect-auto" aria-label={`Динамика обращений, выбран ${period.label.toLowerCase()}`}>
+          <ChartContainer config={chartConfig} className="h-52 w-full aspect-auto" aria-label={`${series.label}, выбран ${period.label.toLowerCase()}`}>
             <LineChart data={[...novaskillData.periods]} margin={{ top: 22, right: 22, bottom: 12, left: 0 }} accessibilityLayer>
               <CartesianGrid vertical={false} stroke="var(--border)" />
               <XAxis dataKey="label" tickLine={false} axisLine={false} tickMargin={12} />
-              <YAxis width={32} tickLine={false} axisLine={false} domain={[0, 200]} />
+              <YAxis width={32} tickLine={false} axisLine={false} domain={[0, series.maximum]} />
               <ReferenceLine x={period.label} stroke="var(--border-strong)" strokeDasharray="4 4" />
               <ChartTooltip content={<ChartTooltipContent />} />
-              <Line type="linear" dataKey="warmPerDay" stroke="var(--color-warmPerDay)" strokeWidth={2} dot={{ r: 4 }} activeDot={{ r: 6 }} isAnimationActive={false}>
-                <LabelList dataKey="warmPerDay" position="bottom" offset={10} className="fill-chart-1" />
-              </Line>
-              <Line type="linear" dataKey="hotPerDay" stroke="var(--color-hotPerDay)" strokeWidth={2} dot={{ r: 4 }} activeDot={{ r: 6 }} isAnimationActive={false}>
-                <LabelList dataKey="hotPerDay" position="top" className="fill-chart-2" />
+              <Line type="linear" dataKey={series.key} stroke={`var(--color-${series.key})`} strokeWidth={2} dot={{ r: 4 }} activeDot={{ r: 6 }} isAnimationActive={false}>
+                <LabelList dataKey={series.key} position="top" className={series.fill} />
               </Line>
             </LineChart>
           </ChartContainer>
         </div>
+        ))}
         <div className="overflow-hidden rounded-lg border border-border bg-card">
           <table className="w-full text-left text-xs sm:text-sm">
             <caption className="border-b border-border px-4 py-3 text-left font-semibold">Темпы роста · расчёт</caption>

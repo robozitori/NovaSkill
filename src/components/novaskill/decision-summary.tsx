@@ -1,4 +1,5 @@
 import { ArrowDown, Check } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 import { novaskillData } from "@/lib/novaskill-data";
 import {
@@ -60,13 +61,15 @@ export function DecisionSummary() {
             Рост спроса и скорость обработки поддерживают переход, но не доказывают финансовую выгоду.
           </p>
           <div className="mt-8 flex flex-col items-start gap-4 sm:flex-row sm:items-center">
+            <Button asChild className="min-h-12 px-5 py-3">
             <a
               href="#recommendation"
-              className="inline-flex min-h-12 items-center justify-center gap-3 rounded-md bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+              onClick={() => requestAnimationFrame(() => document.getElementById("recommendation-title")?.focus({ preventScroll: true }))}
             >
               Показать рекомендации
               <ArrowDown className="size-4" aria-hidden="true" />
             </a>
+            </Button>
             <span className="inline-flex items-center gap-2 text-xs leading-5 text-muted-foreground">
               <Check className="size-4 shrink-0 text-success" aria-hidden="true" />
               Расчёт на исходных данных PDF

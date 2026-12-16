@@ -35,4 +35,4 @@ use the editor.
 - All derived NovaSkill values belong in pure functions in `src/lib/novaskill-calculations.ts`, with rule tests beside the existing Vitest suite, because displayed recommendations must remain reproducible.
 - Keep the one-page report in `src/routes/index.tsx` and its seven sections in `src/components/novaskill/`; do not add backend, database, auth, or decorative controls.
 
-- Keep demand, funnel and staffing interaction state in focused report components and use shared pure calculations for their outputs; the staffing selection lives in the route's `managers` search param so scenarios are reproducible without mutating source metrics.
+- Keep demand, funnel and staffing interactions in focused report components; validate their `period`, `funnel` and `managers` URL parameters through the shared search schema so links restore complete scenarios without mutating source metrics.

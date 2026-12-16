@@ -1,18 +1,21 @@
-import { useState } from "react";
+import { useNavigate, useSearch } from "@tanstack/react-router";
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { formatPercent, getFunnelSteps, type FunnelBase } from "@/lib/novaskill-calculations";
+import { formatPercent, getFunnelSteps } from "@/lib/novaskill-calculations";
 import { novaskillData } from "@/lib/novaskill-data";
 import { DataNote } from "./report-section";
 
 export function FunnelAnalysis() {
-  const [base, setBase] = useState<FunnelBase>("warm");
+  const { funnel: base } = useSearch({ from: "/" });
+  const navigate = useNavigate({ from: "/" });
   const steps = getFunnelSteps(base);
   const label = base === "warm" ? "тёплых контактов" : "горячих заявок";
 
   return (
     <Tabs value={base} onValueChange={(value) => {
-      if (value === "warm" || value === "hot") setBase(value);
+      if (value === "warm" || value === "hot") {
+        void navigate({ to: ".", search: (previous) => ({ ...previous, funnel: value }), replace: true, resetScroll: false });
+      }
     }}>
       <TabsList aria-label="База воронки" className="h-11 w-full sm:w-auto">
         <TabsTrigger value="warm" className="min-h-9 flex-1 px-2 text-xs sm:px-3 sm:text-sm">Тёплые контакты</TabsTrigger>
